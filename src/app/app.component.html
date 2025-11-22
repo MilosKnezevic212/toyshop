@@ -1,0 +1,52 @@
+<mat-toolbar color="primary">
+  <span>🎮 {{title}}</span>
+  
+  <span class="spacer"></span>
+  
+  <button mat-button routerLink="/toys" routerLinkActive="active">
+    <mat-icon>toys</mat-icon>
+    Igračke
+  </button>
+  
+  <button mat-button routerLink="/search" routerLinkActive="active">
+    <mat-icon>search</mat-icon>
+    Pretraga
+  </button>
+  
+  <button mat-button routerLink="/cart" routerLinkActive="active">
+    <mat-icon>shopping_cart</mat-icon>
+    Korpa ({{cartItemCount}})
+  </button>
+
+  <ng-container *ngIf="authService.currentUser$ | async as user; else loginButtons">
+    <button mat-button [matMenuTriggerFor]="userMenu">
+      <mat-icon>account_circle</mat-icon>
+      {{user.firstName}} {{user.lastName}}
+    </button>
+    <mat-menu #userMenu="matMenu">
+      <button mat-menu-item routerLink="/profile">
+        <mat-icon>person</mat-icon>
+        Profil
+      </button>
+      <button mat-menu-item (click)="authService.logout()">
+        <mat-icon>logout</mat-icon>
+        Odjava
+      </button>
+    </mat-menu>
+  </ng-container>
+  
+  <ng-template #loginButtons>
+    <button mat-button routerLink="/login">
+      <mat-icon>login</mat-icon>
+      Prijava
+    </button>
+    <button mat-button routerLink="/register">
+      <mat-icon>person_add</mat-icon>
+      Registracija
+    </button>
+  </ng-template>
+</mat-toolbar>
+
+<main>
+  <router-outlet></router-outlet>
+</main>

@@ -1,0 +1,228 @@
+.toy-detail-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.loading-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.not-found-content {
+  text-align: center;
+  padding: 40px;
+}
+
+.not-found-content mat-icon {
+  font-size: 64px;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 20px;
+  color: #ccc;
+}
+
+.navigation {
+  margin-bottom: 20px;
+}
+
+.detail-main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin-bottom: 30px;
+}
+
+.image-section {
+  grid-column: 1;
+}
+
+.toy-image {
+  width: 100%;
+  height: 400px;
+  object-fit: cover;
+  border-radius: 8px;
+  background-color: #f5f5f5;
+}
+
+.info-section {
+  grid-column: 2;
+}
+
+.toy-meta {
+  margin-bottom: 20px;
+}
+
+.target-chip {
+  text-transform: capitalize;
+}
+
+.target-devojčica {
+  background-color: #fce4ec !important;
+  color: #c2185b !important;
+}
+
+.target-dečak {
+  background-color: #e3f2fd !important;
+  color: #1565c0 !important;
+}
+
+.target-svi {
+  background-color: #f3e5f5 !important;
+  color: #7b1fa2 !important;
+}
+
+.description-section h3 {
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.description {
+  line-height: 1.6;
+  color: #666;
+}
+
+.price-section {
+  text-align: center;
+  margin: 20px 0;
+}
+
+.price {
+  font-size: 28px;
+  font-weight: bold;
+  color: #3f51b5;
+}
+
+.reviews-section {
+  margin-bottom: 30px;
+}
+
+.no-reviews {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+}
+
+.no-reviews mat-icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 15px;
+  color: #ccc;
+}
+
+.review-item {
+  padding: 16px 0;
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.reviewer-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.reviewer-name {
+  font-weight: 500;
+  color: #333;
+}
+
+.review-date {
+  font-size: 12px;
+  color: #666;
+}
+
+.review-rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.review-comment {
+  line-height: 1.5;
+  color: #444;
+  margin: 0;
+}
+
+.similar-toys-section h3 {
+  margin-bottom: 20px;
+  color: #333;
+}
+
+.similar-toys-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+}
+
+.similar-toy-card {
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.similar-toy-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.similar-toy-card img {
+  height: 120px;
+  object-fit: cover;
+}
+
+.similar-toy-card h4 {
+  margin: 10px 0 5px 0;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.similar-toy-price {
+  font-weight: bold;
+  color: #3f51b5;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .toy-detail-container {
+    padding: 16px;
+  }
+
+  .detail-main {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .image-section,
+  .info-section {
+    grid-column: 1;
+  }
+
+  .toy-image {
+    height: 300px;
+  }
+
+  .similar-toys-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .toy-detail-container {
+    padding: 12px;
+  }
+
+  .review-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}

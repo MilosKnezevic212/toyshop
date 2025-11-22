@@ -1,0 +1,159 @@
+<div class="cart-container">
+  <h1>Moja korpa</h1>
+
+  <div *ngIf="!(authService.currentUser$ | async)" class="not-logged-in">
+    <mat-card>
+      <mat-card-content>
+        <div class="login-prompt">
+          <mat-icon>warning</mat-icon>
+          <h3>Morate biti prijavljeni da biste videli korpu</h3>
+          <p>Prijavite se na svoj nalog ili se registrujte</p>
+          <div class="action-buttons">
+            <button mat-raised-button color="primary" routerLink="/login">
+              <mat-icon>login</mat-icon>
+              Prijava
+            </button>
+            <button mat-button routerLink="/register">
+              <mat-icon>person_add</mat-icon>
+              Registracija
+            </button>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div *ngIf="authService.currentUser$ | async">
+    <div *ngIf="cartItems.length === 0" class="empty-cart">
+      <mat-card>
+        <mat-card-content>
+          <div class="empty-state">
+            <mat-icon>shopping_cart</mat-icon>
+            <h3>Vaša korpa je prazna</h3>
+            <p>Dodajte igračke u korpu kako biste ih rezervisali</p>
+            <button mat-raised-button color="primary" routerLink="/toys">
+              <mat-icon>toys</mat-icon>
+              Pogledajte igračke
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <div *ngIf="cartItems.length > 0" class="cart-content">
+      <div class="cart-items">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Rezervisane igračke ({{cartItems.length}})</mat-card-title>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <table mat-table [dataSource]="cartItems" class="mat-elevation-z0">
+              <ng-container matColumnDef="toy">
+                <th mat-header-cell *matHeaderCellDef>Igračka</th>
+                <td mat-cell *matCellDef="let item">
+                  <div class="toy-info">
+                    <img [src]="item.toy.imageUrl" 
+                         [alt]="item.toy.name" 
+                         class="toy-image"
+                         (error)="onImageError($event, item.toy)">
+                    <div class="toy-details">
+                      <h4>{{item.toy.name}}</h4>
+                      <p class="toy-type">{{item.toy.type.name}} • {{item.toy.ageGroup.name}}</p>
+                      <p class="toy-target">{{item.toy.targetGroup}}</p>
+                    </div>
+                  </div>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="price">
+                <th mat-header-cell *matHeaderCellDef>Cena</th>
+                <td mat-cell *matCellDef="let item" class="price-cell">
+                  {{item.toy.price | currency:'RSD '}}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="quantity">
+                <th mat-header-cell *matHeaderCellDef>Količina</th>
+                <td mat-cell *matCellDef="let item" class="quantity-cell">
+                  <div class="quantity-controls">
+                    <button mat-icon-button (click)="decreaseQuantity(item.toy.id)" 
+                            [disabled]="item.quantity <= 1">
+                      <mat-icon>remove</mat-icon>
+                    </button>
+                    <span class="quantity-display">{{item.quantity}}</span>
+                    <button mat-icon-button (click)="increaseQuantity(item.toy.id)">
+                      <mat-icon>add</mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="total">
+                <th mat-header-cell *matHeaderCellDef>Ukupno</th>
+                <td mat-cell *matCellDef="let item" class="total-cell">
+                  {{item.toy.price * item.quantity | currency:'RSD '}}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>Akcije</th>
+                <td mat-cell *matCellDef="let item" class="actions-cell">
+                  <button mat-icon-button color="warn" 
+                          (click)="removeFromCart(item.toy.id)"
+                          matTooltip="Obriši iz korpe"
+                          matTooltipPosition="above">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+            </table>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <div class="cart-summary">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Sažetak porudžbine</mat-card-title>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <div class="summary-item">
+              <span>Ukupno stavki:</span>
+              <span>{{cartItems.length}}</span>
+            </div>
+            
+            <div class="summary-item">
+              <span>Ukupna količina:</span>
+              <span>{{getTotalQuantity()}}</span>
+            </div>
+            
+            <div class="summary-item total">
+              <span>Ukupna cena:</span>
+              <span class="total-price">{{getTotalPrice() | currency:'RSD '}}</span>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <div class="summary-actions">
+              <button mat-raised-button color="primary" class="checkout-button"
+                      (click)="checkout()">
+                <mat-icon>shopping_bag</mat-icon>
+                Završi kupovinu
+              </button>
+              
+              <button mat-button color="warn" (click)="clearCart()">
+                <mat-icon>clear_all</mat-icon>
+                Isprazni korpu
+              </button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,100 @@
+<div class="toy-list-container">
+  <h1>Pregled Igračaka</h1>
+
+  <mat-form-field appearance="outline" class="search-field">
+    <mat-label>Pretraži igračke</mat-label>
+    <input matInput [(ngModel)]="searchTerm" (input)="searchToys()" 
+           placeholder="Unesi naziv ili opis igračke...">
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+
+  <div *ngIf="loading" class="loading-spinner">
+    <mat-spinner diameter="60"></mat-spinner>
+    <p>Učitavanje igračaka...</p>
+  </div>
+
+  <div *ngIf="!loading && filteredToys.length === 0 && searchTerm" class="no-results">
+    <mat-icon>sentiment_dissatisfied</mat-icon>
+    <h3>Nema pronađenih igračaka</h3>
+    <p>Pokušajte da promenite kriterijume pretrage</p>
+    <button mat-button color="primary" (click)="searchTerm = ''; searchToys()">
+      Poništi pretragu
+    </button>
+  </div>
+
+  <div *ngIf="!loading && filteredToys.length === 0 && !searchTerm" class="no-results">
+    <mat-icon>toys</mat-icon>
+    <h3>Trenutno nema dostupnih igračaka</h3>
+    <p>Proverite ponovo kasnije</p>
+  </div>
+
+  <div class="toys-grid" *ngIf="!loading && filteredToys.length > 0">
+    <mat-card *ngFor="let toy of filteredToys" class="toy-card">
+      <mat-card-header>
+        <mat-card-title>{{toy.name}}</mat-card-title>
+        <mat-card-subtitle>
+          {{toy.type.name}} • {{toy.ageGroup.name}}
+          <span class="target-badge target-{{toy.targetGroup}}">
+            {{toy.targetGroup}}
+          </span>
+        </mat-card-subtitle>
+      </mat-card-header>
+
+      <img mat-card-image 
+           [src]="toy.imageUrl" 
+           [alt]="toy.name"
+           (error)="onImageError($event, toy)"
+           class="toy-image">
+
+      <mat-card-content>
+        <p class="description">{{toy.description}}</p>
+        
+        <div class="toy-details">
+          <div class="detail-item">
+            <mat-icon>calendar_today</mat-icon>
+            <span>Proizvedeno: {{toy.productionDate | date:'dd.MM.yyyy'}}</span>
+          </div>
+        
+          <div class="detail-item" *ngIf="getRating(toy) > 0">
+            <mat-icon>star</mat-icon>
+            <div class="star-rating">
+              <span class="stars">{{getStarRating(getRating(toy))}}</span>
+              <span class="rating-number">{{getRating(toy) | number:'1.1-1'}}</span>
+              <span class="review-count" *ngIf="toy.comments && toy.comments.length > 0">
+                ({{toy.comments.length}} komentara)
+              </span>
+              <span class="review-count" *ngIf="toy.reviews && toy.reviews.length > 0 && (!toy.comments || toy.comments.length === 0)">
+                ({{toy.reviews.length}} recenzija)
+              </span>
+            </div>
+          </div>
+
+          <div class="detail-item" *ngIf="getRating(toy) === 0 && toy.comments && toy.comments.length > 0">
+            <mat-icon>star_outline</mat-icon>
+            <span>{{toy.comments.length}} komentara</span>
+          </div>
+
+          <div class="detail-item" *ngIf="getRating(toy) === 0 && (!toy.comments || toy.comments.length === 0)">
+            <mat-icon>star_outline</mat-icon>
+            <span>Nema ocena</span>
+          </div>
+        </div>
+
+        <div class="price-section">
+          <span class="price">{{toy.price | currency:'RSD '}}</span>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <button mat-raised-button color="primary" (click)="addToCart(toy)">
+          <mat-icon>add_shopping_cart</mat-icon>
+          Rezerviši
+        </button>
+        <button mat-button color="accent" [routerLink]="['/toy', toy.id]">
+          <mat-icon>info</mat-icon>
+          Detalji
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>

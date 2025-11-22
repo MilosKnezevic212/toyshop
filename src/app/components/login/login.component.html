@@ -1,0 +1,45 @@
+<div class="login-container">
+  <mat-card class="login-card">
+    <mat-card-header>
+      <mat-card-title>Prijava</mat-card-title>
+      <mat-card-subtitle>Prijavite se na svoj nalog</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="loginForm" (ngSubmit)="login()" class="login-form">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Korisničko ime</mat-label>
+          <input matInput formControlName="username" placeholder="Unesite korisničko ime">
+          <mat-icon matSuffix>person</mat-icon>
+          <mat-error *ngIf="loginForm.get('username')?.hasError('required')">
+            Korisničko ime je obavezno
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Lozinka</mat-label>
+          <input matInput type="password" formControlName="password" placeholder="Unesite lozinku">
+          <mat-icon matSuffix>lock</mat-icon>
+          <mat-error *ngIf="loginForm.get('password')?.hasError('required')">
+            Lozinka je obavezna
+          </mat-error>
+        </mat-form-field>
+
+        <div *ngIf="errorMessage" class="error-message">
+          <mat-icon>error</mat-icon>
+          {{errorMessage}}
+        </div>
+
+        <button mat-raised-button color="primary" type="submit" class="full-width login-button"
+                [disabled]="!loginForm.valid">
+          <mat-icon>login</mat-icon>
+          Prijavi se
+        </button>
+
+        <div class="register-link">
+          <p>Nemate nalog? <a routerLink="/register">Registrujte se ovde</a></p>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

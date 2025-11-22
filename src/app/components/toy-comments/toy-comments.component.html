@@ -1,0 +1,94 @@
+<div class="comments-section">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>chat</mat-icon>
+        Komentari korisnika
+      </mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="comment-status" [class]="getStatusClass()">
+        <mat-icon>{{ getStatusIcon() }}</mat-icon>
+        <span>{{ getCommentStatusMessage() }}</span>
+      </div>
+      <div class="add-comment-form" *ngIf="isLoggedIn && !userHasCommented && canComment">
+        <h3>Dodajte vaš komentar</h3>
+        <form (ngSubmit)="addComment()" #commentForm="ngForm">
+          <mat-form-field appearance="outline" class="rating-field">
+            <mat-label>Vaša ocena</mat-label>
+            <mat-select 
+              [(ngModel)]="newComment.rating" 
+              name="rating"
+              required
+            >
+              <mat-option value="5">★★★★★ Odlično</mat-option>
+              <mat-option value="4">★★★★☆ Vrlo dobro</mat-option>
+              <mat-option value="3">★★★☆☆ Dobro</mat-option>
+              <mat-option value="2">★★☆☆☆ Prosečno</mat-option>
+              <mat-option value="1">★☆☆☆☆ Loše</mat-option>
+            </mat-select>
+            <mat-icon matSuffix>star</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="comment-field">
+            <mat-label>Vaš komentar</mat-label>
+            <textarea 
+              matInput 
+              [(ngModel)]="newComment.text" 
+              name="text"
+              required
+              minlength="10"
+              rows="4"
+              placeholder="Podelite vaše iskustvo sa ovom igračkom..."
+              #text="ngModel"
+            ></textarea>
+            <mat-error *ngIf="text.invalid && (text.dirty || text.touched)">
+              <span *ngIf="text.errors?.['required']">Komentar je obavezan</span>
+              <span *ngIf="text.errors?.['minlength']">Komentar mora imati najmanje 10 karaktera</span>
+            </mat-error>
+          </mat-form-field>
+
+          <div class="form-actions">
+            <button 
+              mat-raised-button 
+              color="primary" 
+              type="submit"
+              [disabled]="commentForm.invalid"
+            >
+              <mat-icon>send</mat-icon>
+              Pošalji komentar
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <mat-divider></mat-divider>
+      <div class="comments-list">
+        <div *ngFor="let comment of comments" class="comment-item">
+          <div class="comment-header">
+            <div class="comment-author-info">
+              <span class="author-name">{{ comment.author }}</span>
+              <div class="comment-rating">
+                <span class="stars">{{ getStarRating(comment.rating) }}</span>
+                <span class="rating-number">({{ comment.rating }})</span>
+              </div>
+            </div>
+            <span class="comment-date">{{ formatDate(comment.date) }}</span>
+          </div>
+          
+          <p class="comment-text">{{ comment.text }}</p>
+          
+          <mat-divider></mat-divider>
+        </div>
+
+        <div *ngIf="comments.length === 0" class="no-comments">
+          <mat-icon>forum</mat-icon>
+          <h3>Još uvek nema komentara</h3>
+          <p *ngIf="canComment">Budite prvi koji će podeliti svoje mišljenje o ovoj igrački!</p>
+          <p *ngIf="!canComment">Komentari će biti dostupni kada igračka pristigne.</p>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

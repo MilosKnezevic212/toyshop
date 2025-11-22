@@ -1,0 +1,252 @@
+<div class="search-container">
+  <div class="header-section">
+    <h1 class="page-title">Pretraga Igračaka</h1>
+    <p class="page-subtitle">Pronađite savršenu igračku za vaše dete</p>
+  </div>
+
+  <mat-card class="search-form-card">
+    <mat-card-header class="search-header">
+      <div class="header-content">
+        <mat-icon class="header-icon">search</mat-icon>
+        <div>
+          <mat-card-title class="search-title">Kriterijumi Pretrage</mat-card-title>
+          <mat-card-subtitle class="search-subtitle">Filtrirajte igračke po željenim kriterijumima</mat-card-subtitle>
+        </div>
+      </div>
+    </mat-card-header>
+    
+    <mat-card-content class="search-content">
+      <form [formGroup]="searchForm" class="search-form">
+        <div class="form-section">
+          <h3 class="section-title">Osnovne informacije</h3>
+          <div class="form-row">
+            <mat-form-field appearance="fill" class="form-field enhanced">
+              <mat-label>Naziv igračke</mat-label>
+              <input matInput formControlName="name" placeholder="Unesite naziv igračke">
+              <mat-icon matSuffix class="field-icon">title</mat-icon>
+              <mat-hint>Naziv igračke koji tražite</mat-hint>
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" class="form-field enhanced">
+              <mat-label>Opis</mat-label>
+              <input matInput formControlName="description" placeholder="Ključne reči iz opisa">
+              <mat-icon matSuffix class="field-icon">description</mat-icon>
+              <mat-hint>Reči koje se pojavljuju u opisu</mat-hint>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3 class="section-title">Kategorizacija</h3>
+          <div class="form-row">
+            <mat-form-field appearance="fill" class="form-field enhanced">
+              <mat-label>Tip igračke</mat-label>
+              <mat-select formControlName="type">
+                <mat-option value="">Svi tipovi</mat-option>
+                <mat-option *ngFor="let type of toyTypes" [value]="type.id" class="option-item">
+                  <div class="option-content">
+                    <mat-icon>category</mat-icon>
+                    {{type.name}}
+                  </div>
+                </mat-option>
+              </mat-select>
+              <mat-icon matSuffix class="field-icon">category</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" class="form-field enhanced">
+              <mat-label>Uzrast</mat-label>
+              <mat-select formControlName="ageGroup">
+                <mat-option value="">Svi uzrasti</mat-option>
+                <mat-option *ngFor="let group of ageGroups" [value]="group.id" class="option-item">
+                  <div class="option-content">
+                    <mat-icon>child_care</mat-icon>
+                    {{group.name}}
+                  </div>
+                </mat-option>
+              </mat-select>
+              <mat-icon matSuffix class="field-icon">child_care</mat-icon>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3 class="section-title">Dodatni filteri</h3>
+          <div class="form-row">
+            <mat-form-field appearance="fill" class="form-field enhanced">
+              <mat-label>Ciljna grupa</mat-label>
+              <mat-select formControlName="targetGroup">
+                <mat-option value="">Sve grupe</mat-option>
+                <mat-option value="devojčica" class="option-item">
+                  <div class="option-content">
+                    <mat-icon>female</mat-icon>
+                    Devojčica
+                  </div>
+                </mat-option>
+                <mat-option value="dečak" class="option-item">
+                  <div class="option-content">
+                    <mat-icon>male</mat-icon>
+                    Dečak
+                  </div>
+                </mat-option>
+                <mat-option value="svi" class="option-item">
+                  <div class="option-content">
+                    <mat-icon>group</mat-icon>
+                    Svi
+                  </div>
+                </mat-option>
+              </mat-select>
+              <mat-icon matSuffix class="field-icon">group</mat-icon>
+            </mat-form-field>
+
+            <div class="price-section">
+              <h4 class="price-title">Cena</h4>
+              <div class="price-fields">
+                <mat-form-field appearance="fill" class="price-field enhanced">
+                  <mat-label>Min cena</mat-label>
+                  <input matInput type="number" formControlName="minPrice" placeholder="0" min="0">
+                  <span matPrefix class="price-prefix">RSD</span>
+                </mat-form-field>
+
+                <div class="price-separator">-</div>
+
+                <mat-form-field appearance="fill" class="price-field enhanced">
+                  <mat-label>Max cena</mat-label>
+                  <input matInput type="number" formControlName="maxPrice" placeholder="10000" min="0">
+                  <span matPrefix class="price-prefix">RSD</span>
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions-section">
+          <button mat-raised-button color="primary" (click)="search()" [disabled]="loading" class="search-button">
+            <mat-icon>search</mat-icon>
+            Pretraži
+            <span class="button-badge" *ngIf="toys.length > 0">{{toys.length}}</span>
+          </button>
+          
+          <button mat-stroked-button color="warn" (click)="resetForm()" type="button" class="reset-button">
+            <mat-icon>refresh</mat-icon>
+            Resetuj filtere
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <div *ngIf="loading" class="loading-section">
+    <div class="loading-content">
+      <mat-spinner diameter="60"></mat-spinner>
+      <div class="loading-text">
+        <h3>Pretraga u toku...</h3>
+        <p>Proveravamo dostupne igračke prema vašim kriterijumima</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="results-section" *ngIf="!loading && toys.length > 0">
+    <div class="results-header">
+      <h2 class="results-title">
+        <mat-icon class="results-icon">check_circle</mat-icon>
+        Pronađeno {{toys.length}} igračaka
+      </h2>
+      <div class="results-stats">
+        <span class="stat-item">
+          <mat-icon>filter_list</mat-icon>
+          Filtrirano
+        </span>
+      </div>
+    </div>
+    
+    <div class="toys-grid">
+      <mat-card *ngFor="let toy of toys" class="toy-card" [class.featured]="toy.rating > 4">
+        <div class="card-badge" *ngIf="toy.rating > 4">
+          <mat-icon>star</mat-icon>
+          Popularno
+        </div>
+        
+        <mat-card-header class="toy-header">
+          <mat-card-title class="toy-title">{{toy.name}}</mat-card-title>
+          <mat-card-subtitle class="toy-subtitle">
+            <span class="type-badge">{{toy.type.name}}</span>
+            <span class="age-badge">{{toy.ageGroup.name}}</span>
+            <span class="target-badge target-{{toy.targetGroup}}">
+              <mat-icon>{{toy.targetGroup === 'devojčica' ? 'female' : toy.targetGroup === 'dečak' ? 'male' : 'group'}}</mat-icon>
+              {{toy.targetGroup}}
+            </span>
+          </mat-card-subtitle>
+        </mat-card-header>
+
+        <div class="image-container">
+          <img mat-card-image 
+               [src]="toy.imageUrl" 
+               [alt]="toy.name"
+               (error)="onImageError($event, toy)"
+               class="toy-image">
+          <div class="image-overlay">
+            <button mat-icon-button color="primary" class="quick-view" [routerLink]="['/toy', toy.id]">
+              <mat-icon>visibility</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <mat-card-content class="toy-content">
+          <p class="description">{{toy.description | slice:0:120}}{{toy.description.length > 120 ? '...' : ''}}</p>
+          
+          <div class="toy-meta">
+            <div class="meta-item">
+              <mat-icon>calendar_today</mat-icon>
+              <span>Proizvedeno: {{toy.productionDate | date:'MMM yyyy'}}</span>
+            </div>
+            
+            <div class="rating-item" *ngIf="toy.rating > 0">
+              <div class="rating-stars">
+                <mat-icon *ngFor="let star of [1,2,3,4,5]" 
+                          [class.filled]="toy.rating >= star"
+                          [class.half]="toy.rating >= star-0.5 && toy.rating < star">
+                  {{getStarIcon(toy.rating, star)}}
+                </mat-icon>
+              </div>
+              <span class="rating-value">{{toy.rating | number:'1.1-1'}}</span>
+              <span class="review-count">({{toy.reviews.length}})</span>
+            </div>
+            
+            <div class="rating-item" *ngIf="toy.rating === 0">
+              <mat-icon>star_outline</mat-icon>
+              <span>Nema ocena</span>
+            </div>
+          </div>
+
+          <div class="price-section-card">
+            <span class="price">{{toy.price | currency:'RSD '}}</span>
+            <span class="price-label">po komadu</span>
+          </div>
+        </mat-card-content>
+
+        <mat-card-actions class="toy-actions">
+          <button mat-raised-button color="primary" (click)="addToCart(toy)" class="cart-button">
+            <mat-icon>add_shopping_cart</mat-icon>
+            Rezerviši
+          </button>
+          <button mat-stroked-button color="accent" [routerLink]="['/toy', toy.id]" class="details-button">
+            <mat-icon>info</mat-icon>
+            Detalji
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && toys.length === 0 && searchForm.touched" class="no-results">
+    <div class="no-results-content">
+      <mat-icon class="no-results-icon">search_off</mat-icon>
+      <h3>Nema pronađenih igračaka</h3>
+      <p>Pokušajte da promenite kriterijume pretrage ili resetujte filtere</p>
+      <button mat-raised-button color="primary" (click)="resetForm()" class="try-again-button">
+        <mat-icon>refresh</mat-icon>
+        Pokušaj ponovo
+      </button>
+    </div>
+  </div>
+</div>

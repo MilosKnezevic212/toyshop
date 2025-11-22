@@ -1,0 +1,293 @@
+<div class="profile-container">
+  <h1 class="profile-title">Moj profil</h1>
+
+  <div *ngIf="!user" class="not-logged-in">
+    <mat-card class="login-card">
+      <mat-card-content>
+        <div class="login-prompt">
+          <mat-icon class="warning-icon">warning</mat-icon>
+          <h3>Morate biti prijavljeni da biste videli profil</h3>
+          <button mat-raised-button color="primary" routerLink="/login" class="login-button">
+            <mat-icon>login</mat-icon>
+            Prijava
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div *ngIf="user" class="profile-content">
+    <mat-card class="profile-card">
+      <mat-card-header class="profile-header">
+        <div class="header-content">
+          <mat-card-title class="profile-title-section">
+            <mat-icon class="title-icon">person</mat-icon>
+            Lični podaci
+          </mat-card-title>
+          <mat-card-subtitle>Upravljajte vašim ličnim informacijama</mat-card-subtitle>
+        </div>
+        <button mat-icon-button 
+                color="primary" 
+                (click)="toggleEditMode()"
+                class="edit-button"
+                matTooltip="{{ isEditing ? 'Zatvori edit' : 'Uredi profil' }}">
+          <mat-icon>{{ isEditing ? 'close' : 'edit' }}</mat-icon>
+        </button>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div *ngIf="!isEditing" class="read-only-view">
+          <div class="info-grid">
+            <div class="info-item">
+              <mat-icon class="info-icon">person</mat-icon>
+              <div class="info-content">
+                <label>Ime i prezime</label>
+                <p>{{ user.firstName }} {{ user.lastName }}</p>
+              </div>
+            </div>
+            
+            <div class="info-item">
+              <mat-icon class="info-icon">email</mat-icon>
+              <div class="info-content">
+                <label>Email</label>
+                <p>{{ user.email }}</p>
+              </div>
+            </div>
+            
+            <div class="info-item">
+              <mat-icon class="info-icon">phone</mat-icon>
+              <div class="info-content">
+                <label>Telefon</label>
+                <p>{{ user.phone }}</p>
+              </div>
+            </div>
+            
+            <div class="info-item">
+              <mat-icon class="info-icon">home</mat-icon>
+              <div class="info-content">
+                <label>Adresa</label>
+                <p>{{ user.address }}</p>
+              </div>
+            </div>
+            
+            <div class="info-item">
+              <mat-icon class="info-icon">badge</mat-icon>
+              <div class="info-content">
+                <label>Korisničko ime</label>
+                <p>{{ user.username }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <form *ngIf="isEditing" [formGroup]="profileForm" (ngSubmit)="updateProfile()" class="edit-form">
+          <div class="form-grid">
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Ime</mat-label>
+              <input matInput formControlName="firstName" placeholder="Unesite ime">
+              <mat-icon matSuffix>person</mat-icon>
+              <mat-error *ngIf="profileForm.get('firstName')?.hasError('required')">
+                Ime je obavezno
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Prezime</mat-label>
+              <input matInput formControlName="lastName" placeholder="Unesite prezime">
+              <mat-error *ngIf="profileForm.get('lastName')?.hasError('required')">
+                Prezime je obavezno
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Email</mat-label>
+              <input matInput formControlName="email" type="email" placeholder="Unesite email">
+              <mat-icon matSuffix>email</mat-icon>
+              <mat-error *ngIf="profileForm.get('email')?.hasError('required')">
+                Email je obavezan
+              </mat-error>
+              <mat-error *ngIf="profileForm.get('email')?.hasError('email')">
+                Unesite validan email
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Telefon</mat-label>
+              <input matInput formControlName="phone" placeholder="Unesite telefon">
+              <mat-icon matSuffix>phone</mat-icon>
+              <mat-error *ngIf="profileForm.get('phone')?.hasError('required')">
+                Telefon je obavezan
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="form-field full-width">
+              <mat-label>Adresa</mat-label>
+              <textarea matInput formControlName="address" placeholder="Unesite adresu" rows="2"></textarea>
+              <mat-icon matSuffix>home</mat-icon>
+              <mat-error *ngIf="profileForm.get('address')?.hasError('required')">
+                Adresa je obavezna
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Korisničko ime</mat-label>
+              <input matInput formControlName="username" placeholder="Unesite korisničko ime">
+              <mat-icon matSuffix>badge</mat-icon>
+              <mat-error *ngIf="profileForm.get('username')?.hasError('required')">
+                Korisničko ime je obavezno
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="form-actions">
+            <button mat-raised-button color="primary" type="submit" class="save-button"
+                    [disabled]="!profileForm.valid || !profileForm.dirty">
+              <mat-icon>save</mat-icon>
+              Sačuvaj promene
+            </button>
+            
+            <button mat-button type="button" class="cancel-button" 
+                    (click)="cancelEdit()">
+              <mat-icon>cancel</mat-icon>
+              Poništi
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="favorites-card">
+      <mat-card-header>
+        <mat-card-title class="section-title">
+          <mat-icon class="title-icon">favorite</mat-icon>
+          Omiljene vrste igračaka
+        </mat-card-title>
+        <mat-card-subtitle>Izaberite vrste igračaka koje vas najviše zanimaju</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="types-selection">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Izaberite omiljene tipove igračaka</mat-label>
+            <mat-select multiple formControlName="favoriteToyTypes">
+              <mat-option *ngFor="let type of toyTypes" [value]="type.id">
+                {{type.name}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+          <p class="hint">Držite Ctrl (ili Command na Macu) da biste izabrali više tipova</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <div class="orders-section">
+      <h2 class="section-header">
+        <mat-icon class="section-icon">shopping_bag</mat-icon>
+        Moje porudžbine
+      </h2>
+      
+      <div *ngIf="orders.length === 0" class="no-orders">
+        <mat-card class="empty-orders-card">
+          <mat-card-content>
+            <div class="empty-state">
+              <mat-icon class="empty-icon">shopping_bag</mat-icon>
+              <h3>Nemate porudžbina</h3>
+              <p>Kada završite kupovinu, ovde ćete videti svoje porudžbine</p>
+              <button mat-raised-button color="primary" routerLink="/toys" class="shop-button">
+                <mat-icon>shopping_cart</mat-icon>
+                Započni kupovinu
+              </button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <div *ngFor="let order of orders" class="order-card">
+        <mat-card class="order-mat-card">
+          <mat-card-header class="order-header">
+            <mat-card-title class="order-title">
+              Porudžbina #{{order.id}} 
+              <span class="order-status status-{{order.status}}">{{order.status}}</span>
+            </mat-card-title>
+            <mat-card-subtitle class="order-subtitle">
+              <mat-icon class="subtitle-icon">calendar_today</mat-icon>
+              Kreirana: {{order.createdAt | date:'dd.MM.yyyy HH:mm'}}
+              <mat-icon class="subtitle-icon">attach_money</mat-icon>
+              Ukupno: {{order.totalPrice | currency:'RSD '}}
+            </mat-card-subtitle>
+          </mat-card-header>
+
+          <mat-card-content>
+  <div *ngFor="let item of order.items" class="order-item">
+    <div class="item-info">
+      <img [src]="item.toy.imageUrl" 
+           [alt]="item.toy.name" 
+           class="item-image"
+           (error)="onImageError($event, item.toy)">
+      <div class="item-details">
+        <h4 class="item-title">{{item.toy.name}}</h4>
+        <p class="item-type">{{item.toy.type.name}} • {{item.toy.ageGroup.name}}</p>
+        <div class="item-meta">
+          <span class="item-quantity">
+            <mat-icon>shopping_cart</mat-icon>
+            Količina: {{item.quantity}}
+          </span>
+          <span class="item-price">
+            <mat-icon>payments</mat-icon>
+            {{item.toy.price * item.quantity | currency:'RSD '}}
+          </span>
+        </div>
+   
+        <div class="rating-section" *ngIf="item.toy.status === 'pristiglo'">
+          <div class="rating-info">
+            <p class="rating-title"><strong>Ocenite ovu igračku:</strong></p>
+            <div class="rating-actions">
+              <button mat-raised-button 
+                      color="primary" 
+                      [routerLink]="['/toy', item.toy.id]"
+                      class="rate-button"
+                      [disabled]="hasUserCommented(item.toy.id)">
+                <mat-icon>star</mat-icon>
+                {{getRatingButtonText(item.toy)}}
+              </button>
+              
+              <div class="current-rating" *ngIf="getUserRating(item.toy) > 0">
+                <span class="rating-stars">
+                  <mat-icon *ngFor="let star of [1,2,3,4,5]" 
+                            [class.filled]="getUserRating(item.toy) >= star">
+                    {{getUserRating(item.toy) >= star ? 'star' : 'star_border'}}
+                  </mat-icon>
+                </span>
+                <span class="rating-value">({{getUserRating(item.toy)}}/5)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rating-disabled" *ngIf="item.toy.status !== 'pristiglo'">
+          <p class="disabled-text">
+            <mat-icon>lock</mat-icon>
+            Ocenjivanje dostupno tek kada igračka pristigne
+          </p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="item-status">
+      <mat-form-field appearance="outline" class="status-select">
+        <mat-label>Status</mat-label>
+        <mat-select [value]="item.toy.status" 
+                    (selectionChange)="updateOrderStatus(order.id, item.toy.id, $event.value)">
+          <mat-option value="rezervisano">Rezervisano</mat-option>
+          <mat-option value="pristiglo">Pristiglo</mat-option>
+          <mat-option value="otkazano">Otkazano</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+</mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,109 @@
+<div class="toy-detail-container">
+  <div *ngIf="loading" class="loading-spinner">
+    <mat-spinner></mat-spinner>
+    <p>Učitavanje detalja...</p>
+  </div>
+
+  <div *ngIf="!loading && !toy" class="not-found">
+    <mat-card>
+      <mat-card-content>
+        <div class="not-found-content">
+          <mat-icon>sentiment_dissatisfied</mat-icon>
+          <h2>Igračka nije pronađena</h2>
+          <p>Tražena igračka ne postoji ili je uklonjena</p>
+          <button mat-raised-button color="primary" (click)="goBack()">
+            <mat-icon>arrow_back</mat-icon>
+            Nazad na igračke
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div *ngIf="!loading && toy" class="toy-detail-content">
+    <div class="navigation">
+      <button mat-button (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+        Nazad na igračke
+      </button>
+    </div>
+
+    <div class="detail-main">
+      <div class="image-section">
+        <img [src]="toy.imageUrl" 
+             [alt]="toy.name"
+             (error)="onImageError($event)"
+             class="toy-image">
+      </div>
+
+      <div class="info-section">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>{{toy.name}}</mat-card-title>
+            <mat-card-subtitle>
+              {{toy.type.name}} • {{toy.ageGroup.name}}
+            </mat-card-subtitle>
+          </mat-card-header>
+
+          <mat-card-content>
+            <div class="toy-meta">
+              <mat-chip-set>
+                <mat-chip [class]="'target-chip target-' + toy.targetGroup">
+                  {{toy.targetGroup}}
+                </mat-chip>
+                <mat-chip>
+                  <mat-icon>calendar_today</mat-icon>
+                  {{toy.productionDate | date:'dd.MM.yyyy'}}
+                </mat-chip>
+                <mat-chip *ngIf="toy.rating && toy.rating > 0">
+                  <mat-icon>star</mat-icon>
+                  {{toy.rating | number:'1.1-1'}} 
+                  ({{toy.comments.length}} {{toy.comments.length === 1 ? 'komentar' : 'komentara'}})
+                </mat-chip>
+              </mat-chip-set>
+            </div>
+
+            <div class="description-section">
+              <h3>Opis</h3>
+              <p class="description">{{toy.description}}</p>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <div class="price-section">
+              <span class="price">{{toy.price | currency:'RSD '}}</span>
+            </div>
+          </mat-card-content>
+
+          <mat-card-actions>
+            <button mat-raised-button color="primary" (click)="addToCart()">
+              <mat-icon>add_shopping_cart</mat-icon>
+              Rezerviši
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      </div>
+    </div>
+
+ <app-toy-comments 
+  [toyId]="toy.id"
+  [toyStatus]="toy.status"
+  (commentAdded)="onCommentAdded()"
+></app-toy-comments>
+
+    <div *ngIf="similarToys.length > 0" class="similar-toys-section">
+      <h3>Slične igračke</h3>
+      <div class="similar-toys-grid">
+        <mat-card *ngFor="let similarToy of similarToys" class="similar-toy-card"
+                  [routerLink]="['/toy', similarToy.id]">
+          <img mat-card-image [src]="similarToy.imageUrl" [alt]="similarToy.name"
+               (error)="onImageError($event)">
+          <mat-card-content>
+            <h4>{{similarToy.name}}</h4>
+            <p class="similar-toy-price">{{similarToy.price | currency:'RSD '}}</p>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+  </div>
+</div>
